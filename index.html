@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Star Wars</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
+
+  :root {
+    --gold: #FFE81F;
+    --dark: #0a0a0f;
+    --deep: #050508;
+    --mid: #111120;
+    --accent: #4fc3f7;
+    --red: #ff4444;
+    --green: #44ff88;
+    --text: #c8d8e8;
+    --dim: #4a5568;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 40%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 20%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 35%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 75%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 85%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 10%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 45%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 55%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 90%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 5%, white 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 20px;
+  }
+
+  /* TELA INICIAL */
+  #screen-start {
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .logo-wrap {
+    margin-bottom: 32px;
+  }
+
+  .logo-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    letter-spacing: 8px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .logo-main {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow:
+      0 0 30px rgba(255,232,31,0.6),
+      0 0 60px rgba(255,232,31,0.3),
+      0 0 100px rgba(255,232,31,0.1);
+    letter-spacing: 4px;
+    line-height: 1;
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  .logo-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(10px, 2.5vw, 14px);
+    letter-spacing: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-top: 10px;
+    opacity: 0.8;
+  }
+
+  .crawl-box {
+    background: linear-gradient(135deg, rgba(255,232,31,0.05) 0%, rgba(79,195,247,0.05) 100%);
+    border: 1px solid rgba(255,232,31,0.15);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin: 32px 0;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .crawl-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .crawl-box p { margin-bottom: 8px; }
+  .crawl-box p:last-child { margin-bottom: 0; }
+  .crawl-box strong { color: var(--gold); }
+
+  .difficulty-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .diff-btn {
+    background: transparent;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .diff-btn:hover, .diff-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 12px rgba(255,232,31,0.2);
+    background: rgba(255,232,31,0.05);
+  }
+
+  .btn-start {
+    background: var(--gold);
+    color: var(--deep);
+    border: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 16px 48px;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(255,232,31,0.3);
+  }
+
+  .btn-start:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 50px rgba(255,232,31,0.5);
+  }
+
+  /* TELA DO QUIZ */
+  #screen-quiz { display: none; animation: fadeIn 0.5s ease; }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,232,31,0.15);
+  }
+
+  .q-counter {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .q-counter span { color: var(--gold); font-size: 14px; }
+
+  .score-display {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(255,232,31,0.5);
+  }
+
+  /* Timer */
+  .timer-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .timer-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 3px;
+    transition: width 1s linear, background 0.3s;
+    box-shadow: 0 0 8px rgba(68,255,136,0.4);
+  }
+
+  .timer-fill.warning { background: #ffaa00; box-shadow: 0 0 8px rgba(255,170,0,0.4); }
+  .timer-fill.danger { background: var(--red); box-shadow: 0 0 8px rgba(255,68,68,0.5); }
+
+  .timer-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: var(--green);
+    min-width: 24px;
+    text-align: right;
+    transition: color 0.3s;
+  }
+
+  .timer-num.warning { color: #ffaa00; }
+  .timer-num.danger { color: var(--red); }
+
+  .question-card {
+    background: linear-gradient(135deg, rgba(255,232,31,0.04) 0%, rgba(79,195,247,0.03) 100%);
+    border: 1px solid rgba(255,232,31,0.12);
+    border-radius: 4px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), var(--accent));
+  }
+
+  .question-category {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e8f0f8;
+    line-height: 1.5;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,232,31,0.05);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-btn:hover:not(:disabled)::before { opacity: 1; }
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(255,232,31,0.4);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .option-btn .opt-letter {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-right: 8px;
+    opacity: 0.7;
+  }
+
+  .option-btn.correct {
+    background: rgba(68,255,136,0.12);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 16px rgba(68,255,136,0.2);
+  }
+
+  .option-btn.wrong {
+    background: rgba(255,68,68,0.1);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 16px rgba(255,68,68,0.15);
+  }
+
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .feedback-bar {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--green);
+    gap: 8px;
+    transition: all 0.3s;
+  }
+
+  .feedback-bar.wrong-fb { color: var(--red); }
+  .feedback-bar .fb-icon { font-size: 18px; }
+  .feedback-bar .fb-detail { font-size: 12px; font-weight: 300; color: var(--dim); margin-left: 6px; }
+
+  /* TELA DE RESULTADO */
+  #screen-result { display: none; text-align: center; animation: fadeIn 0.6s ease; }
+
+  .result-rank {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(11px, 3vw, 14px);
+    letter-spacing: 6px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(24px, 6vw, 44px);
+    font-weight: 900;
+    margin-bottom: 6px;
+    line-height: 1.1;
+  }
+
+  .result-score-big {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(48px, 12vw, 80px);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(255,232,31,0.5);
+    line-height: 1;
+    margin: 20px 0 4px;
+  }
+
+  .result-score-label {
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 3px;
+    padding: 16px 10px;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .medals-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .medal {
+    font-size: 24px;
+    animation: bounce 0.5s ease var(--delay) both;
+  }
+
+  .btn-retry {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    padding: 14px 40px;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    margin: 0 6px;
+  }
+
+  .btn-retry:hover {
+    background: var(--gold);
+    color: var(--deep);
+    box-shadow: 0 0 30px rgba(255,232,31,0.3);
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { text-shadow: 0 0 30px rgba(255,232,31,0.6), 0 0 60px rgba(255,232,31,0.3); }
+    50% { text-shadow: 0 0 50px rgba(255,232,31,0.9), 0 0 100px rgba(255,232,31,0.5); }
+  }
+
+  @keyframes bounce {
+    from { opacity: 0; transform: scale(0); }
+    60% { transform: scale(1.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- TELA INICIAL -->
+  <div id="screen-start">
+    <div class="logo-wrap">
+      <div class="logo-title">O Quiz da Galáxia</div>
+      <div class="logo-main">STAR WARS</div>
+      <div class="logo-sub">Que a Força esteja com você</div>
+    </div>
+
+    <div class="crawl-box">
+      <p>Uma galáxia muito, muito distante guarda segredos conhecidos apenas pelos mais sábios Jedis.</p>
+      <p>Este quiz testará seus conhecimentos sobre <strong>personagens, batalhas, planetas e a Força</strong>.</p>
+      <p>Cada questão tem <strong>15 segundos</strong>. Responda rápido, Padawan.</p>
+    </div>
+
+    <div class="difficulty-row">
+      <button class="diff-btn active" onclick="setDiff(this,'facil')">Padawan</button>
+      <button class="diff-btn" onclick="setDiff(this,'medio')">Cavaleiro Jedi</button>
+      <button class="diff-btn" onclick="setDiff(this,'dificil')">Mestre Jedi</button>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">▶ INICIAR MISSÃO</button>
+  </div>
+
+  <!-- TELA QUIZ -->
+  <div id="screen-quiz">
+    <div class="quiz-header">
+      <div class="q-counter">Questão <span id="q-num">1</span> de <span id="q-total">10</span></div>
+      <div class="score-display">⭐ <span id="score-live">0</span> pts</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-bar">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+      <div class="timer-num" id="timer-num">15</div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-category" id="q-category">Personagens</div>
+      <div class="question-text" id="q-text">Carregando...</div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="feedback-bar" id="feedback-bar"></div>
+  </div>
+
+  <!-- TELA RESULTADO -->
+  <div id="screen-result">
+    <div class="result-rank" id="res-rank">Resultado Final</div>
+    <div class="result-title" id="res-title">Incrível!</div>
+    <div class="medals-row" id="medals-row"></div>
+    <div class="result-score-big" id="res-score">0</div>
+    <div class="result-score-label">pontos totais</div>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-label">Corretas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-wrong">0</div>
+        <div class="stat-label">Erradas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-pct">0%</div>
+        <div class="stat-label">Acerto</div>
+      </div>
+    </div>
+
+    <div>
+      <button class="btn-retry" onclick="restartQuiz()">↺ JOGAR NOVAMENTE</button>
+      <button class="btn-retry" onclick="goHome()" style="border-color:var(--accent);color:var(--accent)">⌂ INÍCIO</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = {
+  facil: [
+    { cat: "Personagens", q: "Qual é o nome do robô dourado companheiro de R2-D2?", opts: ["C-3PO","BB-8","K-2SO","L3-37"], ans: 0 },
+    { cat: "Jedi & Sith", q: "Quem é o pai de Luke Skywalker?", opts: ["Obi-Wan Kenobi","Han Solo","Darth Vader","Palpatine"], ans: 2 },
+    { cat: "Naves", q: "Como se chama a nave de Han Solo?", opts: ["X-Wing","TIE Fighter","Millennium Falcon","Slave I"], ans: 2 },
+    { cat: "Personagens", q: "Qual personagem diz 'Que a Força esteja com você'?", opts: ["Yoda","Obi-Wan","Mace Windu","Luke"], ans: 0 },
+    { cat: "Planetas", q: "Em qual planeta desértico Luke Skywalker cresceu?", opts: ["Hoth","Jakku","Tatooine","Mustafar"], ans: 2 },
+    { cat: "Personagens", q: "Qual é a espécie do Mestre Yoda?", opts: ["Wookiee","Twi'lek","Desconhecida","Rodiano"], ans: 2 },
+    { cat: "Batalhas", q: "O que os rebeldes destruíram no final de 'Uma Nova Esperança'?", opts: ["A Estrela da Morte","A Frota Imperial","O Palácio de Coruscant","A base em Hoth"], ans: 0 },
+    { cat: "Personagens", q: "Quem é o Wookiee co-piloto de Han Solo?", opts: ["Wicket","Chewbacca","Tarfful","Lobacca"], ans: 1 },
+    { cat: "Jedi & Sith", q: "De que cor é o sabre de luz de Luke Skywalker em 'O Retorno do Jedi'?", opts: ["Azul","Vermelho","Verde","Roxo"], ans: 2 },
+    { cat: "Saga", q: "Qual filme da saga foi lançado primeiro nos cinemas?", opts: ["A Ameaça Fantasma","O Império Contra-Ataca","Uma Nova Esperança","A Vingança dos Sith"], ans: 2 },
+  ],
+  medio: [
+    { cat: "Planetas", q: "Em qual planeta vulcânico Anakin e Obi-Wan travaram seu duelo final?", opts: ["Coruscant","Mustafar","Geonosis","Malachor"], ans: 1 },
+    { cat: "Jedi & Sith", q: "Qual Lorde Sith criou Anakin Skywalker através da Força?", opts: ["Darth Plagueis","Darth Bane","Darth Tyranus","Darth Sidious"], ans: 0 },
+    { cat: "Naves", q: "Qual é o nome da nave pessoal de Boba Fett?", opts: ["Razorcrest","Slave I","Ghost","Punishing One"], ans: 1 },
+    { cat: "Personagens", q: "Quem treinou o mestre Yoda nas artes da Força?", opts: ["N'Kata Del Gormo","Qui-Gon Jinn","Mace Windu","Yaddle"], ans: 0 },
+    { cat: "Batalhas", q: "Em qual planeta ocorreu a Batalha de Geonosis, início das Guerras Clônicas?", opts: ["Kamino","Geonosis","Utapau","Felucia"], ans: 1 },
+    { cat: "Jedi & Sith", q: "De que cor é o sabre de luz de Mace Windu?", opts: ["Azul","Verde","Roxo","Laranja"], ans: 2 },
+    { cat: "Personagens", q: "Qual é o número de identificação de R2-D2?", opts: ["R2-D2","Artoo-Detoo","R2 Serie D","Ambos A e B"], ans: 3 },
+    { cat: "Planetas", q: "Qual planeta coberto de florestas é lar dos Ewoks?", opts: ["Endor","Kashyyyk","Takodana","Ajan Kloss"], ans: 0 },
+    { cat: "Saga", q: "Qual personagem diz: 'Eu sou seu pai'?", opts: ["Luke Skywalker","Darth Vader","Palpatine","Obi-Wan Kenobi"], ans: 1 },
+    { cat: "Naves", q: "Qual frota rebelde atacou a segunda Estrela da Morte em 'O Retorno do Jedi'?", opts: ["Frota de Endor","Frota de Mon Calamari","Esquadrão Rogue","Aliança Rebelde"], ans: 1 },
+  ],
+  dificil: [
+    { cat: "Lore Profundo", q: "Qual é o nome verdadeiro do Imperador Palpatine?", opts: ["Cos Dashit","Sheev Palpatine","Dac Palpatine","Argh Palpatine"], ans: 1 },
+    { cat: "Naves", q: "Qual é a velocidade de salto do Millennium Falcon segundo Han Solo?", opts: ["12 parsecs","14 parsecs","0.5 acima do ponto 12","Ponto 5 além da velocidade da luz"], ans: 0 },
+    { cat: "Jedi & Sith", q: "Qual é a Regra do número de Siths permitidos simultaneamente?", opts: ["Regra de Dois","Regra de Um","Regra de Três","Código Sith"], ans: 0 },
+    { cat: "Personagens", q: "Qual era o nome de nascimento de Darth Vader?", opts: ["Anakin Lars","Anakin Skywalker","Anakin Solo","Anakin Kenobi"], ans: 1 },
+    { cat: "Lore Profundo", q: "Qual organização precedeu o Império Galático?", opts: ["A República Velha","A Grande República","A República Galáctica","O Senado Galático"], ans: 2 },
+    { cat: "Batalhas", q: "Quantos AT-ATs foram destruídos na Batalha de Hoth pelos rebeldes?", opts: ["2","3","4","5"], ans: 0 },
+    { cat: "Personagens", q: "Quem era o mestre de Qui-Gon Jinn?", opts: ["Mace Windu","Dooku","Yoda","Ki-Adi-Mundi"], ans: 1 },
+    { cat: "Lore Profundo", q: "Em qual lua da lua de Endor os Ewoks vivem?", opts: ["Endor é uma lua de Endor","Não é uma lua, é um planeta","Endor é o nome da lua","Forest Moon of Endor"], ans: 2 },
+    { cat: "Naves", q: "Qual é o modelo completo do caça X-Wing de Luke?", opts: ["T-65B X-Wing","T-70 X-Wing","T-65 Incom","T-65C-A2 X-Wing"], ans: 0 },
+    { cat: "Jedi & Sith", q: "Qual Jedi derrotou Darth Maul pela primeira vez?", opts: ["Qui-Gon Jinn","Obi-Wan Kenobi","Mace Windu","Yoda"], ans: 1 },
+  ]
+};
+
+let currentDiff = 'facil';
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let timer = null;
+let timeLeft = 15;
+let answered = false;
+
+function setDiff(btn, diff) {
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDiff = diff;
+}
+
+function startQuiz() {
+  questions = shuffle([...QUESTIONS[currentDiff]]);
+  currentQ = 0; score = 0; correct = 0; wrong = 0;
+  show('screen-quiz');
+  document.getElementById('q-total').textContent = questions.length;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  clearInterval(timer);
+  const q = questions[currentQ];
+
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('q-category').textContent = q.cat;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('progress-fill').style.width = (currentQ / questions.length * 100) + '%';
+  document.getElementById('feedback-bar').textContent = '';
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}.</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  // Timer
+  timeLeft = 15;
+  updateTimer(15);
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimer(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      timeOut();
+    }
+  }, 1000);
+}
+
+function updateTimer(t) {
+  const fill = document.getElementById('timer-fill');
+  const num = document.getElementById('timer-num');
+  const pct = (t / 15 * 100) + '%';
+  fill.style.width = pct;
+  num.textContent = t;
+  fill.className = 'timer-fill' + (t <= 5 ? ' danger' : t <= 8 ? ' warning' : '');
+  num.className = 'timer-num' + (t <= 5 ? ' danger' : t <= 8 ? ' warning' : '');
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+
+  const fb = document.getElementById('feedback-bar');
+
+  if (idx === q.ans) {
+    correct++;
+    const bonus = timeLeft >= 10 ? 100 : timeLeft >= 5 ? 70 : 50;
+    score += bonus;
+    document.getElementById('score-live').textContent = score;
+    fb.innerHTML = `<span class="fb-icon">✓</span> Correto! <span class="fb-detail">+${bonus} pts (${timeLeft}s restantes)</span>`;
+    fb.className = 'feedback-bar';
+  } else {
+    wrong++;
+    btns[idx].classList.add('wrong');
+    btns[idx].classList.add('shake');
+    fb.innerHTML = `<span class="fb-icon">✗</span> Errado! <span class="fb-detail">A resposta era: ${q.opts[q.ans]}</span>`;
+    fb.className = 'feedback-bar wrong-fb';
+  }
+
+  setTimeout(nextQuestion, 1800);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  wrong++;
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+
+  const fb = document.getElementById('feedback-bar');
+  fb.innerHTML = `<span class="fb-icon">⏱</span> Tempo esgotado! <span class="fb-detail">Era: ${q.opts[q.ans]}</span>`;
+  fb.className = 'feedback-bar wrong-fb';
+  setTimeout(nextQuestion, 1800);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  clearInterval(timer);
+  show('screen-result');
+
+  const pct = Math.round(correct / questions.length * 100);
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  let rank, title, color, medals;
+  if (pct >= 90) {
+    rank = 'Você é um'; title = 'MESTRE JEDI'; color = 'var(--gold)'; medals = '🏆🌟⚡🏆';
+  } else if (pct >= 70) {
+    rank = 'Você é um'; title = 'CAVALEIRO JEDI'; color = 'var(--accent)'; medals = '⚡🌟⚡';
+  } else if (pct >= 50) {
+    rank = 'Você é um'; title = 'PADAWAN'; color = 'var(--green)'; medals = '✨⚡';
+  } else {
+    rank = 'Você ainda é um'; title = 'YOUNGLING'; color = 'var(--red)'; medals = '💫';
+  }
+
+  document.getElementById('res-rank').textContent = rank;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-title').style.color = color;
+
+  const medalRow = document.getElementById('medals-row');
+  medalRow.innerHTML = '';
+  [...medals].forEach((m, i) => {
+    const span = document.createElement('span');
+    span.className = 'medal';
+    span.style.setProperty('--delay', (i * 0.15) + 's');
+    span.textContent = m;
+    medalRow.appendChild(span);
+  });
+}
+
+function restartQuiz() {
+  show('screen-quiz');
+  currentQ = 0; score = 0; correct = 0; wrong = 0;
+  questions = shuffle([...QUESTIONS[currentDiff]]);
+  loadQuestion();
+}
+
+function goHome() {
+  clearInterval(timer);
+  show('screen-start');
+}
+
+function show(id) {
+  ['screen-start','screen-quiz','screen-result'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
